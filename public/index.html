@@ -1,0 +1,162 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DubVN – Dịch video AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+:root{--bg:#160f2e;--card:#251848;--in:#120a26;--ln:#05020f;--tx:#f4eefc;--mut:#a79bd0;--ac:#ff5fa2;--ac2:#ffd166;--ok:#4cf2a0;--bad:#ff5470;
+--n:0 -4px 0 0 var(--ln),0 4px 0 0 var(--ln),-4px 0 0 0 var(--ln),4px 0 0 0 var(--ln)}
+*{box-sizing:border-box;image-rendering:pixelated}
+body{margin:0;font:22px/1.25 VT323,ui-monospace,monospace;color:var(--tx);min-height:100vh;background-color:var(--bg);
+background-image:linear-gradient(#ffffff09 2px,transparent 2px),linear-gradient(90deg,#ffffff09 2px,transparent 2px);background-size:32px 32px}
+[hidden]{display:none!important}.wrap{max-width:720px;margin:0 auto;padding:22px 20px 40px}
+.card{background:var(--card);margin:28px 0;padding:18px;box-shadow:var(--n),inset 0 4px 0 #ffffff14,inset 0 -4px 0 #00000040}
+.logo{display:flex;align-items:center;gap:12px}.logo b{font:16px 'Press Start 2P',monospace;color:var(--ac2);text-shadow:3px 3px 0 var(--ac)}
+.sp{display:inline-block;width:44px;height:44px;animation:bob 1s steps(2) infinite}.sp svg{width:100%;height:100%;display:block}
+@keyframes bob{50%{transform:translateY(-4px)}}
+h2{font-size:28px;margin:0 0 10px;color:var(--ac2)}small,.mut{color:var(--mut);font-size:19px}p{margin:8px 0}
+input,select,button{font:inherit;color:var(--tx);border:0;outline:0;width:100%;margin:6px 0;padding:8px 10px;border-radius:0}
+input,select{background:var(--in);box-shadow:var(--n),inset 0 4px 0 #00000060}input:focus,select:focus{box-shadow:0 -4px 0 0 var(--ac),0 4px 0 0 var(--ac),-4px 0 0 0 var(--ac),4px 0 0 0 var(--ac),inset 0 4px 0 #00000060}
+button{background:var(--ac);color:#25061a;font-size:24px;cursor:pointer;box-shadow:var(--n),inset 0 -6px 0 #0005,inset 0 4px 0 #fff5;margin:10px 0}
+button:active{transform:translateY(4px);box-shadow:var(--n),inset 0 4px 0 #0005}button.g{background:#4a3a82;color:var(--tx)}button:disabled{opacity:.5;transform:none}
+label{display:block;margin-top:10px;font-size:20px;color:var(--mut)}
+nav{display:flex;gap:12px;margin:20px 0}nav button{background:#3a2a6d;color:var(--tx);flex:1;width:auto;margin:0}nav button.on{background:var(--ac2);color:#2a1b00}
+input[type=file]::file-selector-button{font:inherit;background:var(--ac2);border:0;padding:2px 10px;margin-right:10px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;height:26px;padding:0;background:transparent;box-shadow:none!important}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:var(--in);box-shadow:var(--n)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:24px;margin-top:-8px;background:var(--ac2);box-shadow:var(--n)}
+input[type=range]::-moz-range-track{height:8px;background:var(--in);box-shadow:var(--n)}input[type=range]::-moz-range-thumb{width:16px;height:24px;border:0;border-radius:0;background:var(--ac2);box-shadow:var(--n)}
+.bar{height:26px;background:var(--in);box-shadow:var(--n);margin:14px 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--ok) 0 12px,transparent 12px 16px);transition:width .5s steps(8)}
+video{width:100%;margin-top:10px;box-shadow:var(--n)}table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-top:4px dotted #3a2a6d}td button{padding:2px 10px;width:auto;margin:0;font-size:22px}
+.err{color:var(--bad)}pre{white-space:pre-wrap;margin:0;font:inherit}
+#vir{position:fixed;inset:0;z-index:99;background:#0c0818;display:grid;place-items:center;padding:16px}
+.vbox{max-width:480px;width:100%;padding:20px;background:#000 repeating-linear-gradient(#0000 0 3px,#ff000014 3px 4px);color:#ff6b6b;box-shadow:0 -4px 0 0 #f33,0 4px 0 0 #f33,-4px 0 0 0 #f33,4px 0 0 0 #f33,0 0 40px #f338}
+.vbox h1{font:14px/1.6 'Press Start 2P',monospace;color:#f33;animation:bl 1s steps(2) infinite}.vbox pre{min-height:130px;color:#ffb347;font-size:20px}
+.vbar{height:20px;box-shadow:0 0 0 3px #f33}.vbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#f33 0 10px,transparent 10px 14px)}
+.vbox.ok{color:var(--ok);box-shadow:0 -4px 0 0 var(--ok),0 4px 0 0 var(--ok),-4px 0 0 0 var(--ok),4px 0 0 0 var(--ok)}.vbox.ok h1{color:var(--ok);animation:none}
+@keyframes bl{50%{opacity:.35}}
+.vx{position:fixed;top:10px;right:10px;width:auto!important;margin:0!important;padding:2px 10px!important;font-size:20px!important;opacity:.6;z-index:100}
+#vir.t-bsod{background:#0b3d91}.bs{max-width:560px;width:100%;color:#fff;font-size:26px}.bs h1{font:56px 'Press Start 2P',monospace;margin:0 0 16px}
+#vir.t-hacker,#vir.t-ghost{background:#000}.hk{color:#4cf2a0;font-size:21px;max-width:600px;width:100%;align-self:start;margin-top:50px}
+.gh{width:min(92vw,90vh);animation:zoom .3s steps(4) both,shake .25s steps(2) .3s infinite}.gh svg,.gh img{width:100%;display:block}
+@keyframes zoom{from{transform:scale(.2)}to{transform:scale(1)}}@keyframes shake{50%{transform:translate(6px,-4px)}}
+#vi{background:#000;color:#4cf2a0}
+.fxp,.fxr{position:relative;height:48px;margin:12px 4px;overflow:hidden}.fxp{background:var(--in);box-shadow:var(--n)}
+.dots{position:absolute;inset:0;background:radial-gradient(circle,var(--ac2) 3px,transparent 4px) 0 50%/24px 100% repeat-x}
+.mask{position:absolute;left:0;top:0;bottom:0;background:var(--in);width:18px;transition:width .5s steps(8)}
+.pac{position:absolute;top:6px;left:0;width:36px;height:36px;transition:left .5s steps(8)}.pac svg,#fr svg{width:100%;height:100%;display:block}
+.fxr{border-bottom:4px dashed #4a3a82}#fr{position:absolute;bottom:4px;left:0;width:44px;height:44px;transition:left .5s steps(8)}
+#fxbox canvas{width:100%;height:70px;display:block;background:var(--in);box-shadow:var(--n);margin:12px 0}#steps div{font-size:21px}
+</style></head><body><div class="wrap">
+<section id="auth" class="card"><div class="logo"><span class="sp"></span><b>DUBVN</b></div><p class="mut">Dịch & lồng tiếng video bằng AI</p>
+<input id="u" placeholder="Tên đăng nhập" autocomplete="username"><input id="p" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+<button onclick="authGo('login')">Đăng nhập</button><button class="g" onclick="authGo('register')">Tạo tài khoản</button>
+<small>Lưu ý: admin có thể trêu bằng hiệu ứng "virus giả" hoặc ảnh ma hù bất ngờ (kèm âm thanh ngắn). Chỉ là hình ảnh, không ảnh hưởng máy bạn; bấm ✕ hoặc Esc để thoát. Nếu bạn dễ giật mình, có bệnh tim hay động kinh thì vào Cài đặt → "Tắt trò đùa" ngay sau khi đăng nhập.</small><p id="err" class="err"></p></section>
+
+<div id="app" hidden>
+<header style="display:flex;justify-content:space-between;align-items:center"><div class="logo"><span class="sp"></span><b>DUBVN</b></div><span><small id="who"></small> <button class="g" style="width:auto;padding:6px 10px" onclick="localStorage.clear();location.reload()">Thoát</button></span></header>
+<nav><button data-t="dub" class="on">Dịch video</button><button data-t="set">Cài đặt</button><button data-t="adm" id="tabAdmin" hidden>Admin</button></nav>
+
+<section id="dub" class="card"><h2>Dịch & lồng tiếng</h2>
+<input type="file" id="file" accept="video/*">
+<label>Dịch sang</label><select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="th">ไทย</option><option value="fr">Français</option><option value="es">Español</option></select>
+<label>Cao độ giọng (mặc định 1.3x): <b id="pv">1.3</b></label><input type="range" id="pitch" min="0.8" max="1.8" step="0.05" value="1.3" oninput="pv.textContent=this.value">
+<label>Âm lượng tiếng gốc nền: <b id="bv">0.12</b></label><input type="range" id="bg" min="0" max="0.5" step="0.02" value="0.12" oninput="bv.textContent=this.value">
+<label>Hiệu ứng chờ</label><select id="fx" onchange="fxStart()"><option value="bar">Thanh khối</option><option value="pac">Pacman ăn chấm</option><option value="robot">Robot chạy</option><option value="matrix">Matrix</option></select>
+<button id="go" onclick="start()">Bắt đầu dịch</button>
+<div id="prog" hidden><div id="fxbox"></div><div class="bar"><i id="pb"></i></div><div id="steps"></div><small id="pm"></small></div><div id="res"></div></section>
+
+<section id="set" class="card" hidden><h2>API & giọng đọc</h2><small>Không có key vẫn dùng được: chế độ miễn phí (nhận dạng trên server + Google Dịch + giọng edge-tts).</small>
+<label>Cách dịch</label><select id="translator"><option value="auto">Tự động (Gemini → OpenAI → Miễn phí)</option><option value="gemini">Gemini</option><option value="openai">OpenAI/Groq</option><option value="free">Miễn phí (Google Dịch)</option></select>
+<label>Gemini Key (lấy free ở aistudio.google.com)</label><input id="geminiKey" type="password"><label>Model Gemini</label><input id="geminiModel" placeholder="gemini-flash-latest">
+<label>Nhận dạng miễn phí (khi không có API Key)</label><select id="localModel"><option value="tiny">tiny (nhanh, nhẹ RAM)</option><option value="base">base (chính xác hơn)</option><option value="small">small (nặng)</option></select>
+<button class="g" onclick="preset('openai')">Mẫu OpenAI</button><button class="g" onclick="preset('groq')">Mẫu Groq (nhanh, có free)</button>
+<label>API Key (OpenAI-compatible)</label><input id="apiKey" type="password"><label>Base URL</label><input id="baseUrl" placeholder="https://api.openai.com/v1">
+<label>Model nhận dạng (API)</label><input id="sttModel" placeholder="whisper-1"><label>Model dịch</label><input id="chatModel" placeholder="gpt-4o-mini">
+<label>ElevenLabs Key (để dùng giọng clone từ mp3 mặc định)</label><input id="elevenKey" type="password">
+<label>Giọng dự phòng (edge-tts)</label><input id="edgeVoice" placeholder="vi-VN-HoaiMyNeural">
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="noPrank" style="width:auto;margin:0">Tắt trò đùa của admin (virus giả, ảnh ma hù)</label>
+<button onclick="saveSet()">Lưu</button>
+<h2 style="margin-top:18px">🎙 Clone giọng của bạn</h2><small>Lưu ElevenLabs Key ở trên trước. Dùng file mp3/wav 1–5 phút, ít ồn.</small>
+<input type="file" id="vs" accept="audio/*"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="vc" style="width:auto;margin:0">Tôi có quyền sử dụng giọng này</label>
+<button onclick="cloneVoice()">Clone giọng</button><button class="g" onclick="resetVoice()">Về giọng mặc định</button><small id="vm"></small><small id="sm"></small></section>
+
+<section id="adm" class="card" hidden><h2>Quản lý thành viên</h2>
+<input id="cmd" placeholder="/prank ghost tên · /prank random all · /auto on 10 ghost · /ban tên" onkeydown="event.key=='Enter'&&runCmd($('#cmd').value)">
+<button onclick="runCmd($('#cmd').value)">Chạy lệnh</button>
+<label>Loại trò đùa khi bấm 🦠</label><select id="ptype"><option value="virus">Virus giả</option><option value="ransom">Mã hóa đòi tiền chuộc giả</option><option value="bsod">Màn hình xanh giả</option><option value="hacker">Hacker giả</option><option value="lock">Khóa màn hình (gõ xin lỗi)</option><option value="ghost">Ảnh ma hù</option><option value="random">Ngẫu nhiên</option></select>
+<button class="g" onclick="runCmd('/auto on 10 ghost')">Bật hù ma tự động (~10 phút/lần)</button><button class="g" onclick="runCmd('/auto off')">Tắt tự động</button><pre id="co" class="mut"></pre><table id="ut"></table></section>
+</div></div>
+<script>
+const SP={a:'#ff5fa2',b:'#7c5cff',c:'#b9a6ff',w:'#fff',k:'#160f2e',m:'#ffd166',r:'#ff2a2a'};
+const ROBOT=['.....a.....','.....a.....','.ccccccccc.','cbbbbbbbbbc','cbwwbbbwwbc','cbwkbbbwkbc','cbbbbbbbbbc','cbbmmmmmbbc','cbbbbbbbbbc','.ccccccccc.','..cc...cc..'];
+const sprite=r=>`<svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges">`+r.flatMap((l,y)=>[...l].map((c,x)=>c in SP?`<rect x="${x}" y="${y}" width="1" height="1" fill="${SP[c]}"/>`:'')).join('')+'</svg>';
+document.querySelectorAll('.sp').forEach(e=>e.innerHTML=sprite(ROBOT));
+const $=s=>document.querySelector(s);let T=localStorage.t||'',ME;
+async function api(p,o={}){const r=await fetch('/api'+p,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+T,...(o.json?{'Content-Type':'application/json'}:{})},body:o.json?JSON.stringify(o.json):o.body});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||r.status);return d}
+async function authGo(k){try{const d=await api('/'+k,{method:'POST',json:{username:$('#u').value,password:$('#p').value}});T=d.token;localStorage.t=T;boot()}catch(e){$('#err').textContent=e.message}}
+async function boot(){try{ME=await api('/me')}catch{return}
+ $('#auth').hidden=true;$('#app').hidden=false;$('#who').textContent=ME.username+(ME.role=='admin'?' · admin':'');$('#tabAdmin').hidden=ME.role!='admin';if(ME.customVoice)$('#vm').textContent='Đang dùng giọng clone của bạn';
+ for(const k in ME.settings)if($('#'+k))$('#'+k).value=ME.settings[k];$('#noPrank').checked=ME.settings.noPrank==='1';$('#fx').value=localStorage.fx||'bar';if(ME.role=='admin')users();setInterval(()=>api('/poll').then(d=>d.prank&&prank(d.prank.from,d.prank.type)).catch(()=>{}),3000)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));['dub','set','adm'].forEach(t=>$('#'+t).hidden=t!=b.dataset.t)});
+function preset(n){const P={openai:['https://api.openai.com/v1','whisper-1','gpt-4o-mini'],groq:['https://api.groq.com/openai/v1','whisper-large-v3','llama-3.3-70b-versatile']}[n];[$('#baseUrl').value,$('#sttModel').value,$('#chatModel').value]=P}
+async function saveSet(){const j={};['geminiKey','geminiModel','translator','localModel','apiKey','baseUrl','sttModel','chatModel','elevenKey','edgeVoice'].forEach(k=>j[k]=$('#'+k).value);j.noPrank=$('#noPrank').checked?'1':'';await api('/settings',{method:'POST',json:j});$('#sm').textContent=' ✅ Đã lưu'}
+async function cloneVoice(){const f=$('#vs').files[0];if(!f)return $('#vm').textContent='Chọn file mẫu';if(!$('#vc').checked)return $('#vm').textContent='Cần tick xác nhận';
+ $('#vm').textContent='Đang clone...';try{await api('/voice?consent=1',{method:'POST',body:f,headers:{'Content-Type':'application/octet-stream'}});$('#vm').textContent='✅ Đang dùng giọng của bạn'}catch(e){$('#vm').textContent='❌ '+e.message}}
+async function resetVoice(){await api('/voice',{method:'DELETE'});$('#vm').textContent='Đã về giọng mặc định'}
+let LP=0,fxT=[];
+const PAC0=['..mmmmm..','.mmmmmmm.','mmmmmkmmm','mmmmmmm..','mmmmm....','mmmmmmm..','mmmmmmmmm','.mmmmmmm.','..mmmmm..'],PAC1=PAC0.map((r,i)=>i>2&&i<6?'mmmmmmmmm':r);
+const FXH={bar:()=>'',pac:()=>'<div class=fxp><div class=dots></div><div class=mask id=fm></div><span class=pac id=fp></span></div>',robot:()=>'<div class=fxr><span id=fr></span></div>',matrix:()=>'<canvas id=mx height=70></canvas>'};
+function fxStop(){fxT.forEach(clearInterval);fxT=[]}
+function fxStart(){fxStop();const k=$('#fx').value;localStorage.fx=k;$('#fxbox').innerHTML=FXH[k]();
+ if(k=='pac'){let o=0;const f=()=>$('#fp')&&($('#fp').innerHTML=sprite(o++%2?PAC1:PAC0));f();fxT.push(setInterval(f,250))}
+ if(k=='robot')$('#fr').innerHTML=sprite(ROBOT);
+ if(k=='matrix'){const c=$('#mx');c.width=c.clientWidth||320;const g=c.getContext('2d'),y=Array(Math.floor(c.width/12)).fill(0).map(()=>Math.random()*70);
+  fxT.push(setInterval(()=>{g.fillStyle='rgba(18,10,38,.25)';g.fillRect(0,0,c.width,70);g.fillStyle='#4cf2a0';g.font='14px monospace';y.forEach((v,i)=>{g.fillText(Math.random()<.5?'0':'1',i*12,v);y[i]=v>70&&Math.random()>.9?0:v+12})},120))}
+ fxPct(LP)}
+function fxPct(p){const k=$('#fx').value,f=p/100;
+ if(k=='pac'&&$('#fp')){$('#fp').style.left=`calc((100% - 36px) * ${f})`;$('#fm').style.width=`calc((100% - 36px) * ${f} + 18px)`}
+ if(k=='robot'&&$('#fr'))$('#fr').style.left=`calc((100% - 44px) * ${f})`}
+function setP(p,m){LP=p;$('#pb').style.width=p+'%';fxPct(p);if(m!=null)$('#pm').textContent=m}
+const STEPS=['Tách âm thanh','Nhận dạng giọng nói','Dịch & khớp thời lượng','Tạo giọng đọc','Ghép video'],fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function showSteps(j){$('#steps').innerHTML=STEPS.map((t,i)=>{const n=i+1;return`<div>${j.stage>n?'✅':j.stage==n?'⏳':'⬜'} ${t}${j.stage==n&&j.total?` ${j.done}/${j.total}`:''}</div>`}).join('')}
+function fail(m){fxStop();$('#go').disabled=false;setP(0,'❌ '+m)}
+function start(){const f=$('#file').files[0];$('#prog').hidden=false;if(!f)return setP(0,'Hãy chọn video');
+ $('#go').disabled=true;$('#res').innerHTML='';fxStart();showSteps({stage:0});setP(0,'⬆ Đang tải lên 0%');
+ const q=new URLSearchParams({lang:$('#lang').value,pitch:$('#pitch').value,bg:$('#bg').value}),x=new XMLHttpRequest();
+ x.open('POST','/api/jobs?'+q);x.setRequestHeader('Authorization','Bearer '+T);x.setRequestHeader('Content-Type','application/octet-stream');
+ x.upload.onprogress=e=>e.lengthComputable&&setP(Math.round(e.loaded/e.total*100),`⬆ Đang tải lên ${Math.round(e.loaded/e.total*100)}% (${(e.loaded/1e6).toFixed(1)}/${(e.total/1e6).toFixed(1)} MB)`);
+ x.onload=()=>{let d={};try{d=JSON.parse(x.responseText)}catch{}x.status==200?watch(d.id):fail(d.error||x.status)};x.onerror=()=>fail('Mất kết nối khi tải lên');x.send(f)}
+function watch(id){const iv=setInterval(async()=>{try{const j=await api('/jobs/'+id);setP(j.pct);showSteps(j);const eta=j.total&&j.done?j.sel/j.done*(j.total-j.done):0;
+  $('#pm').textContent=`${j.pct}% · ⏱ ${fmt(j.el)}${eta?` · còn ~${fmt(eta)}`:''} · ${j.msg}`;
+  if(j.status=='done'){clearInterval(iv);fxStop();$('#go').disabled=false;$('#res').innerHTML=`<video controls src="/api/jobs/${id}/video?t=${T}"></video><p><a style="color:var(--ok)" download="dubbed.mp4" href="/api/jobs/${id}/video?t=${T}">⬇ Video</a> · <a style="color:var(--ok)" download="sub.srt" href="/api/jobs/${id}/srt?t=${T}">⬇ Phụ đề .srt</a></p>`}
+  if(j.status=='error'){clearInterval(iv);fail(j.msg)}}catch(e){clearInterval(iv);fail(e.message)}},1500)}
+async function users(){const l=await api('/admin/users');$('#ut').innerHTML=l.map(u=>`<tr><td>${u.username}<br><small>${u.role}${u.banned?' · khóa':''}</small></td><td align=right>${u.role=='admin'?'':`<button onclick="runCmd('/prank '+$('#ptype').value+' ${u.username}')">🦠</button> <button class=g onclick="runCmd('/${u.banned?'unban':'ban'} ${u.username}')">${u.banned?'Mở':'Khóa'}</button>`}</td></tr>`).join('')}
+async function runCmd(c){const d=await api('/admin/command',{method:'POST',json:{cmd:c}});$('#co').textContent=d.msg;users()}
+const GHOST=['....wwwwwwww....','..wwwwwwwwwwww..','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.','wwkkkkwwwwkkkkww','wwkkkkwwwwkkkkww','wwkrrkwwwwkrrkww','wwkkkkwwwwkkkkww','wwwwwwwwwwwwwwww','wwwwwkkkkkkwwwww','wwwwkkkkkkkkwwww','wwwwkkkkkkkkwwww','wwwwwkkkkkkwwwww','wwwwwwwwwwwwwwww','ww.www.ww.www.ww','w...w...w...w...'];
+const TYPES=['virus','ransom','bsod','hacker','lock','ghost'];
+function boom(){try{const c=new(window.AudioContext||webkitAudioContext)(),n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.7,c.sampleRate),a=b.getChannelData(0);
+ for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2)*(.5+.5*Math.sin(i/40));
+ const g=c.createGain();g.gain.value=.3;n.buffer=b;n.connect(g);g.connect(c.destination);n.start()}catch{}}
+function prank(from,type){if($('#vir'))return;if(!TYPES.includes(type))type=type=='random'?TYPES[Math.random()*TYPES.length|0]:'virus';
+ const d=document.createElement('div');d.id='vir';d.className='t-'+type;document.body.append(d);const tm=[];let done=0;
+ const ev=(f,ms)=>tm.push(setInterval(f,ms)),R=n=>Math.random()*n|0,rnd=a=>a[R(a.length)];
+ window._vend=()=>{if(done)return;done=1;removeEventListener('keydown',kd);tm.forEach(t=>{clearInterval(t);clearTimeout(t)});d.className='';
+  d.innerHTML=`<div class="vbox ok"><h1>DUA THOI!</h1><p>Admin <b>${from}</b> vừa trêu bạn. Máy bạn vẫn an toàn 100%.</p><button onclick="this.closest('#vir').remove()">Đóng</button></div>`};
+ const kd=e=>e.key=='Escape'&&window._vend();addEventListener('keydown',kd);
+ const X='<button class="vx" onclick="_vend()">✕ thoát</button>';let p=0;
+ if(type=='virus'){d.innerHTML=X+'<div class=vbox><h1>! PHAT HIEN VIRUS !</h1><p>Trojan.Win32.AdminTroll đã xâm nhập thiết bị!</p><pre id=vl></pre><div class=vbar><i id=vb></i></div><small>(Hiệu ứng giả)</small></div>';
+  const L=['Đang quét ổ đĩa C:\\...','Phát hiện: keylogger.exe','Gửi danh bạ cho hacker... (đùa)','Đang xóa System32...','Tải 9999 file lạ','Mã hóa ảnh selfie của bạn','Gọi admin cứu ngay!'];let i=0;
+  ev(()=>{p+=2;$('#vb').style.width=p+'%';if(p%14==0)$('#vl').textContent+=L[i++%L.length]+'\n';if(p>=100)_vend()},150)}
+ else if(type=='ransom'){d.innerHTML=X+'<div class=vbox><h1>! FILES LOCKED !</h1><p>Toàn bộ ảnh và video của bạn đã bị mã hóa.</p><p>Chuyển 0.5 BTC cho admin trong <b id=cd>01:00</b></p><pre id=vl></pre><small>(Hiệu ứng giả)</small></div>';
+  const F=['selfie_01.jpg','crush_chat.png','bai_tap.docx','video_hot.mp4','mat_khau.txt'];let s=60;
+  ev(()=>{s-=3;$('#cd').textContent='00:'+String(Math.max(s,0)).padStart(2,'0');if(s%9==0)$('#vl').textContent+=rnd(F)+' -> .locked\n';if(s<=0)_vend()},300)}
+ else if(type=='bsod'){d.innerHTML=X+'<div class=bs><h1>:(</h1><p>Máy của bạn gặp sự cố và cần khởi động lại.</p><p>Đang thu thập thông tin lỗi: <b id=bp>0</b>% hoàn tất</p><p>Mã dừng: ADMIN_TROLL_DETECTED</p></div>';
+  ev(()=>{p+=R(9)+2;$('#bp').textContent=Math.min(p,100);if(p>=100)setTimeout(_vend,600)},350)}
+ else if(type=='hacker'){d.innerHTML=X+'<pre class=hk id=hk></pre>';const ip=[10,R(255),R(255),R(255)].join('.');
+  const H=['root@admin:~# ./hack.sh --target ban','[+] Đang vượt tường lửa... OK','[+] IP thiết bị: '+ip+' (giả)','[+] Đang bật webcam... OK','[+] Đọc tin nhắn Messenger... OK','[+] Tải 1337 ảnh selfie... 78%','[!] Gửi cho cả lớp... (đùa thôi)'];let i=0;
+  ev(()=>{if(i>=H.length)return;$('#hk').textContent+=H[i++]+'\n';if(i==H.length)setTimeout(_vend,1200)},900)}
+ else if(type=='lock'){d.innerHTML=X+'<div class=vbox><h1>HE THONG BI KHOA</h1><p>Admin đã khóa màn hình của bạn!</p><p>Gõ chính xác: <b>xin loi admin</b> để mở khóa</p><input id=vi autocomplete=off oninput="this.value.trim().toLowerCase()==\'xin loi admin\'&&_vend()"></div>';
+  $('#vi').focus();tm.push(setTimeout(_vend,30000))}
+ else{d.innerHTML=X+'<div class=gh>'+sprite(GHOST)+'</div>';const im=new Image();im.onload=()=>{const g=d.querySelector('.gh');g&&g.replaceChildren(im)};im.src='/ghost.png';boom();tm.push(setTimeout(_vend,2800))}}
+boot();
+</script></body></html>
