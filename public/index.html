@@ -1,0 +1,610 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DubVN – Dịch video AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Black+Han+Sans&family=Boogaloo&family=Chewy&family=Exo+2:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;700;900&family=Lobster&family=Montserrat:ital,wght@0,400;0,700;0,900;1,400&family=Nunito:wght@400;700;900&family=Orbitron:wght@400;700;900&family=Pacifico&family=Permanent+Marker&family=Press+Start+2P&family=Raleway:ital,wght@0,400;0,700;0,900;1,400&family=Righteous&family=Roboto:ital,wght@0,400;0,700;0,900;1,400&family=Russo+One&family=Satisfy&family=Staatliches&family=Ubuntu:ital,wght@0,400;0,700;1,400&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#160f2e;--card:#251848;--in:#120a26;--ln:#05020f;--tx:#f4eefc;--mut:#a79bd0;--ac:#ff5fa2;--ac2:#ffd166;--ok:#4cf2a0;--bad:#ff5470;--coin:#ffd166;
+--n:0 -4px 0 0 var(--ln),0 4px 0 0 var(--ln),-4px 0 0 0 var(--ln),4px 0 0 0 var(--ln)}
+*{box-sizing:border-box;image-rendering:pixelated}
+body{margin:0;font:22px/1.25 VT323,ui-monospace,monospace;color:var(--tx);min-height:100vh;background-color:var(--bg);
+background-image:linear-gradient(#ffffff09 2px,transparent 2px),linear-gradient(90deg,#ffffff09 2px,transparent 2px);background-size:32px 32px}
+[hidden]{display:none!important}.wrap{max-width:720px;margin:0 auto;padding:22px 20px 40px}
+.card{background:var(--card);margin:28px 0;padding:18px;box-shadow:var(--n),inset 0 4px 0 #ffffff14,inset 0 -4px 0 #00000040}
+.logo{display:flex;align-items:center;gap:12px}.logo b{font:16px 'Press Start 2P',monospace;color:var(--ac2);text-shadow:3px 3px 0 var(--ac)}
+.sp{display:inline-block;width:44px;height:44px;animation:bob 1s steps(2) infinite}.sp svg{width:100%;height:100%;display:block}
+@keyframes bob{50%{transform:translateY(-4px)}}
+h2{font-size:28px;margin:0 0 10px;color:var(--ac2)}h3{font-size:22px;margin:14px 0 6px;color:var(--ac2)}
+small,.mut{color:var(--mut);font-size:19px}p{margin:8px 0}
+input,select,button{font:inherit;color:var(--tx);border:0;outline:0;width:100%;margin:6px 0;padding:8px 10px;border-radius:0}
+input,select{background:var(--in);box-shadow:var(--n),inset 0 4px 0 #00000060}
+input:focus,select:focus{box-shadow:0 -4px 0 0 var(--ac),0 4px 0 0 var(--ac),-4px 0 0 0 var(--ac),4px 0 0 0 var(--ac),inset 0 4px 0 #00000060}
+button{background:var(--ac);color:#25061a;font-size:24px;cursor:pointer;box-shadow:var(--n),inset 0 -6px 0 #0005,inset 0 4px 0 #fff5;margin:10px 0}
+button:active{transform:translateY(4px);box-shadow:var(--n),inset 0 4px 0 #0005}button.g{background:#4a3a82;color:var(--tx)}button:disabled{opacity:.5;transform:none}
+label{display:block;margin-top:10px;font-size:20px;color:var(--mut)}
+nav{display:flex;gap:6px;margin:20px 0;flex-wrap:wrap}nav button{background:#3a2a6d;color:var(--tx);flex:1;width:auto;margin:0;font-size:18px;padding:6px 8px}nav button.on{background:var(--ac2);color:#2a1b00}
+input[type=file]::file-selector-button{font:inherit;background:var(--ac2);border:0;padding:2px 10px;margin-right:10px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;height:26px;padding:0;background:transparent;box-shadow:none!important}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:var(--in);box-shadow:var(--n)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:24px;margin-top:-8px;background:var(--ac2);box-shadow:var(--n)}
+.bar{height:26px;background:var(--in);box-shadow:var(--n);margin:14px 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--ok) 0 12px,transparent 12px 16px);transition:width .5s steps(8)}
+video{width:100%;margin-top:10px;box-shadow:var(--n)}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-top:4px dotted #3a2a6d}td button{padding:2px 10px;width:auto;margin:0;font-size:22px}
+.err{color:var(--bad)}pre{white-space:pre-wrap;margin:0;font:inherit}
+.coinbadge{display:inline-flex;align-items:center;gap:5px;background:#2a1b00;padding:3px 10px;font-size:19px;color:var(--coin);box-shadow:var(--n);cursor:pointer}
+.pkg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.pkg{padding:10px;background:var(--in);box-shadow:var(--n);text-align:center;cursor:pointer}.pkg:hover{background:#2a1848}
+.pkg .coins{font-size:28px;color:var(--coin)}.pkg .price{font-size:18px;color:var(--mut)}.pkg .label{font-size:16px}
+.hist-item{display:flex;justify-content:space-between;padding:4px 0;border-top:2px dotted #3a2a6d;font-size:19px}
+.hist-item .amt{color:var(--ok)}.hist-item .amt.neg{color:var(--bad)}
+.ptable{width:100%;border-collapse:collapse;font-size:19px;margin:10px 0}
+.ptable th{color:var(--ac2);text-align:left;padding:4px 8px;border-bottom:4px solid #3a2a6d}
+.ptable td{padding:4px 8px;border-top:2px dotted #3a2a6d}.ptable .free{color:var(--ok)}.ptable .cost{color:var(--coin)}
+/* ── Prank overlays ── */
+#vir{position:fixed;inset:0;z-index:999;background:#0c0818;display:grid;place-items:center;padding:16px}
+.vbox{max-width:480px;width:100%;padding:20px;background:#000 repeating-linear-gradient(#0000 0 3px,#ff000014 3px 4px);color:#ff6b6b;box-shadow:0 -4px 0 0 #f33,0 4px 0 0 #f33,-4px 0 0 0 #f33,4px 0 0 0 #f33,0 0 40px #f338}
+.vbox h1{font:14px/1.6 'Press Start 2P',monospace;color:#f33;animation:bl 1s steps(2) infinite}.vbox pre{min-height:130px;color:#ffb347;font-size:20px}
+.vbar{height:20px;box-shadow:0 0 0 3px #f33}.vbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#f33 0 10px,transparent 10px 14px)}
+.vbox.ok{color:var(--ok);box-shadow:0 -4px 0 0 var(--ok),0 4px 0 0 var(--ok),-4px 0 0 0 var(--ok),4px 0 0 0 var(--ok)}.vbox.ok h1{color:var(--ok);animation:none}
+@keyframes bl{50%{opacity:.35}}
+.vx{position:fixed;top:10px;right:10px;width:auto!important;margin:0!important;padding:2px 10px!important;font-size:20px!important;opacity:.7;z-index:1000}
+#vir.t-bsod{background:#0b3d91}.bs{max-width:560px;width:100%;color:#fff;font-size:26px}.bs h1{font:56px 'Press Start 2P',monospace;margin:0 0 16px}
+#vir.t-hacker,#vir.t-ghost{background:#000}.hk{color:#4cf2a0;font-size:21px;max-width:600px;width:100%;align-self:start;margin-top:50px}
+.gh{width:min(92vw,90vh);animation:zoom .3s steps(4) both,shake .25s steps(2) .3s infinite}.gh svg,.gh img{width:100%;display:block}
+@keyframes zoom{from{transform:scale(.2)}to{transform:scale(1)}}@keyframes shake{50%{transform:translate(6px,-4px)}}
+#vi{background:#000;color:#4cf2a0}
+#pxOverlay{position:fixed;inset:0;z-index:997;pointer-events:none;image-rendering:pixelated}
+.fxp,.fxr{position:relative;height:48px;margin:12px 4px;overflow:hidden}.fxp{background:var(--in);box-shadow:var(--n)}
+.dots{position:absolute;inset:0;background:radial-gradient(circle,var(--ac2) 3px,transparent 4px) 0 50%/24px 100% repeat-x}
+.mask{position:absolute;left:0;top:0;bottom:0;background:var(--in);width:18px;transition:width .5s steps(8)}
+.pac{position:absolute;top:6px;left:0;width:36px;height:36px;transition:left .5s steps(8)}.pac svg,#fr svg{width:100%;height:100%;display:block}
+.fxr{border-bottom:4px dashed #4a3a82}#fr{position:absolute;bottom:4px;left:0;width:44px;height:44px;transition:left .5s steps(8)}
+#fxbox canvas{width:100%;height:70px;display:block;background:var(--in);box-shadow:var(--n);margin:12px 0}#steps div{font-size:21px}
+/* ── Text editor ── */
+#textEditor{background:var(--in);box-shadow:var(--n);padding:12px;margin-top:14px}
+.layer-item{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:2px dotted #3a2a6d;cursor:pointer}
+.layer-item.sel{background:color-mix(in srgb,var(--ac) 15%,transparent)}
+.layer-item .lname{flex:1;font-size:19px}
+.layer-item button{width:auto;padding:2px 8px;margin:0;font-size:18px}
+#textPreview{position:relative;background:#000;overflow:hidden;margin:10px 0;min-height:120px;user-select:none}
+#textPreview video,#textPreview img{width:100%;display:block}
+.txt-node{position:absolute;cursor:move;white-space:pre;line-height:1.1;transform-origin:top left}
+.txt-node.sel-node{outline:2px dashed var(--ac2)}
+.prop-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.prop-row label{margin:0;font-size:18px}.prop-row input,.prop-row select{margin:2px 0;padding:4px 8px;font-size:19px}
+.font-preview{font-size:28px;padding:4px 0;color:var(--ac2)}
+/* font select special */
+#fontSelect option{font-family:inherit}
+.g2{background:#2a3a2a;color:var(--ok)}
+</style></head><body><div class="wrap">
+
+<section id="auth" class="card">
+  <div class="logo"><span class="sp"></span><b>DUBVN</b></div>
+  <p class="mut">Dịch & lồng tiếng + Text editor</p>
+  <input id="u" placeholder="Tên đăng nhập" autocomplete="username">
+  <input id="p" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+  <button onclick="authGo('login')">Đăng nhập</button>
+  <button class="g" onclick="authGo('register')">Tạo tài khoản</button>
+  <small>Trò đùa của admin: virus giả, ma hù, pixelate... Vào Cài đặt → Tắt trò đùa nếu không muốn.</small>
+  <p id="err" class="err"></p>
+</section>
+
+<div id="app" hidden>
+<header style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+  <div class="logo"><span class="sp"></span><b>DUBVN</b></div>
+  <span style="display:flex;align-items:center;gap:10px">
+    <div class="coinbadge" onclick="showTab('coin')">🪙<b id="coinNum">0</b></div>
+    <small id="who"></small>
+    <button class="g" style="width:auto;padding:6px 10px" onclick="localStorage.clear();location.reload()">Thoát</button>
+  </span>
+</header>
+<nav>
+  <button data-t="dub" class="on">🎬 Dịch</button>
+  <button data-t="text">✏️ Chữ</button>
+  <button data-t="set">⚙️ Cài đặt</button>
+  <button data-t="coin">🪙 Xu</button>
+  <button data-t="adm" id="tabAdmin" hidden>👑 Admin</button>
+</nav>
+
+<!-- ── DUB TAB ── -->
+<section id="dub" class="card">
+  <h2>Dịch & lồng tiếng</h2>
+  <input type="file" id="file" accept="video/*">
+  <label>Dịch sang</label>
+  <select id="lang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="th">ไทย</option><option value="fr">Français</option><option value="es">Español</option></select>
+  <label>Cao độ giọng: <b id="pv">1.3</b>x</label><input type="range" id="pitch" min="0.8" max="1.8" step="0.05" value="1.3" oninput="pv.textContent=this.value">
+  <label>Tiếng gốc nền: <b id="bv">0.12</b></label><input type="range" id="bg" min="0" max="0.5" step="0.02" value="0.12" oninput="bv.textContent=this.value">
+  <label>Hiệu ứng chờ</label>
+  <select id="fx" onchange="fxStart()"><option value="bar">Thanh khối</option><option value="pac">Pacman</option><option value="robot">Robot</option><option value="matrix">Matrix</option></select>
+  <small id="jobCost" style="color:var(--ok)">✅ Miễn phí (edge-tts)</small>
+  <button id="go" onclick="start()">▶ Bắt đầu dịch</button>
+  <div id="prog" hidden><div id="fxbox"></div><div class="bar"><i id="pb"></i></div><div id="steps"></div><small id="pm"></small></div>
+  <div id="res"></div>
+</section>
+
+<!-- ── TEXT EDITOR TAB ── -->
+<section id="text" class="card" hidden>
+  <h2>✏️ Editor chữ</h2>
+  <small>Thêm chữ lên video sau khi dịch xong. Kéo thả để định vị. Burn vào video để xuất.</small>
+
+  <!-- Preview area -->
+  <div id="textPreview">
+    <div id="noVidMsg" style="padding:30px;text-align:center;color:var(--mut);font-size:20px">← Dịch video xong để xem preview<br>hoặc upload ảnh nền thử</div>
+    <video id="prevVid" hidden muted loop playsinline></video>
+    <img id="prevImg" hidden style="width:100%;display:block">
+  </div>
+  <input type="file" id="prevBg" accept="image/*,video/*" style="margin-bottom:4px" onchange="loadPreviewBg(this)">
+
+  <!-- Layers list -->
+  <h3>Layers</h3>
+  <div id="layerList"></div>
+  <button onclick="addLayer()">+ Thêm text</button>
+
+  <!-- Properties panel -->
+  <div id="propPanel" hidden>
+    <h3>✏️ Chỉnh sửa layer</h3>
+    <input id="pText" placeholder="Nội dung chữ" oninput="updateLayer('text',this.value)">
+
+    <div class="prop-row">
+      <div>
+        <label>Font chữ</label>
+        <select id="pFont" onchange="updateLayer('font',this.value)">
+          <option value="Anton">Anton</option>
+          <option value="Bangers">Bangers</option>
+          <option value="Bebas Neue">Bebas Neue</option>
+          <option value="Black Han Sans">Black Han Sans</option>
+          <option value="Boogaloo">Boogaloo</option>
+          <option value="Chewy">Chewy</option>
+          <option value="Exo 2">Exo 2</option>
+          <option value="Inter">Inter</option>
+          <option value="Lobster">Lobster</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Nunito">Nunito</option>
+          <option value="Orbitron">Orbitron</option>
+          <option value="Pacifico">Pacifico</option>
+          <option value="Permanent Marker">Permanent Marker</option>
+          <option value="Press Start 2P">Press Start 2P</option>
+          <option value="Raleway">Raleway</option>
+          <option value="Righteous">Righteous</option>
+          <option value="Roboto">Roboto</option>
+          <option value="Russo One">Russo One</option>
+          <option value="Satisfy">Satisfy</option>
+          <option value="Staatliches">Staatliches</option>
+          <option value="Ubuntu">Ubuntu</option>
+          <option value="VT323">VT323</option>
+        </select>
+        <div class="font-preview" id="fontPrev">Aa Bb Cc 123</div>
+      </div>
+      <div>
+        <label>Cỡ chữ: <b id="pSizeV">36</b>px</label>
+        <input type="range" id="pSize" min="8" max="200" value="36" step="2" oninput="pSizeV.textContent=this.value;updateLayer('size',this.value)">
+        <label>Opacity: <b id="pOpV">100</b>%</label>
+        <input type="range" id="pOp" min="0" max="100" value="100" oninput="pOpV.textContent=this.value;updateLayer('opacity',this.value/100)">
+      </div>
+    </div>
+
+    <div class="prop-row">
+      <div>
+        <label>Màu chữ</label>
+        <input type="color" id="pColor" value="#ffffff" oninput="updateLayer('color',this.value)" style="height:40px;cursor:pointer">
+      </div>
+      <div>
+        <label>Màu viền</label>
+        <input type="color" id="pStrokeColor" value="#000000" oninput="updateLayer('strokeColor',this.value)" style="height:40px;cursor:pointer">
+      </div>
+      <div>
+        <label>Độ dày viền: <b id="pStrokeV">0</b></label>
+        <input type="range" id="pStroke" min="0" max="20" value="0" oninput="pStrokeV.textContent=this.value;updateLayer('stroke',this.value)">
+      </div>
+      <div>
+        <label>Blur nền: <b id="pBlurV">0</b></label>
+        <input type="range" id="pBlur" min="0" max="30" value="0" oninput="pBlurV.textContent=this.value;updateLayer('blur',this.value)">
+      </div>
+    </div>
+
+    <div class="prop-row">
+      <div>
+        <label>Màu nền chữ</label>
+        <input type="color" id="pBgColor" value="#000000" oninput="updateLayer('bgColor',this.value)" style="height:40px">
+      </div>
+      <div>
+        <label>Opacity nền: <b id="pBgOpV">0</b>%</label>
+        <input type="range" id="pBgOp" min="0" max="100" value="0" oninput="pBgOpV.textContent=this.value;updateLayer('bgOpacity',this.value/100)">
+      </div>
+      <div>
+        <label>Shadow</label>
+        <select id="pShadow" onchange="updateLayer('shadow',this.value)">
+          <option value="none">Không</option>
+          <option value="soft">Mờ nhẹ</option>
+          <option value="hard">Đen đậm</option>
+          <option value="glow">Phát sáng</option>
+        </select>
+      </div>
+      <div>
+        <label>Căn chỉnh</label>
+        <select id="pAlign" onchange="updateLayer('align',this.value)">
+          <option value="left">Trái</option>
+          <option value="center">Giữa</option>
+          <option value="right">Phải</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="prop-row">
+      <div>
+        <label><input type="checkbox" id="pBold" style="width:auto;margin:0" onchange="updateLayer('bold',this.checked)"> Bold</label>
+        <label><input type="checkbox" id="pItalic" style="width:auto;margin:0" onchange="updateLayer('italic',this.checked)"> Italic</label>
+        <label><input type="checkbox" id="pShadowCheck" style="width:auto;margin:0" onchange="updateLayer('shadow',this.checked?'hard':'none')"> Shadow</label>
+      </div>
+      <div>
+        <label>Hiển thị từ (giây)</label>
+        <input type="number" id="pStart" placeholder="0" step="0.1" oninput="updateLayer('startSec',this.value?+this.value:null)">
+        <label>Đến (giây)</label>
+        <input type="number" id="pEnd" placeholder="(hết)" step="0.1" oninput="updateLayer('endSec',this.value?+this.value:null)">
+      </div>
+    </div>
+
+    <button class="g" onclick="dupLayer()">📋 Nhân đôi layer</button>
+    <button style="background:var(--bad);color:#fff" onclick="delLayer()">🗑 Xóa layer</button>
+  </div>
+
+  <h3 style="margin-top:16px">Xuất video</h3>
+  <small id="burnStatus"></small>
+  <button id="burnBtn" onclick="burnText()" disabled>🔥 Burn chữ vào video</button>
+  <div id="burnResult" hidden></div>
+</section>
+
+<!-- ── SETTINGS TAB ── -->
+<section id="set" class="card" hidden>
+  <h2>⚙️ Cài đặt</h2>
+  <label>TTS Engine</label>
+  <select id="ttsEngine" onchange="updateJobCost()">
+    <option value="auto">Tự động (ElevenLabs → XTTS → edge-tts)</option>
+    <option value="xtts">XTTS v2 local (clone giọng, không cần key)</option>
+    <option value="edge">edge-tts (miễn phí, không clone)</option>
+    <option value="eleven">ElevenLabs (cần key, chất lượng cao nhất)</option>
+  </select>
+  <label>Cách dịch</label>
+  <select id="translator"><option value="auto">Tự động</option><option value="gemini">Gemini</option><option value="openai">OpenAI/Groq</option><option value="free">Miễn phí</option></select>
+  <label>Gemini Key</label><input id="geminiKey" type="password"><label>Model Gemini</label><input id="geminiModel" placeholder="gemini-flash-latest">
+  <label>Nhận dạng miễn phí</label><select id="localModel"><option value="tiny">tiny</option><option value="base">base</option><option value="small">small</option></select>
+  <button class="g" onclick="preset('openai')">Mẫu OpenAI</button><button class="g" onclick="preset('groq')">Mẫu Groq</button>
+  <label>API Key</label><input id="apiKey" type="password"><label>Base URL</label><input id="baseUrl" placeholder="https://api.openai.com/v1">
+  <label>Model nhận dạng</label><input id="sttModel" placeholder="whisper-1"><label>Model dịch</label><input id="chatModel" placeholder="gpt-4o-mini">
+  <label>ElevenLabs Key (tùy chọn)</label><input id="elevenKey" type="password">
+  <label>Giọng edge-tts dự phòng</label><input id="edgeVoice" placeholder="vi-VN-HoaiMyNeural">
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="noPrank" style="width:auto;margin:0">Tắt trò đùa của admin</label>
+  <button onclick="saveSet()">💾 Lưu</button><small id="sm"></small>
+
+  <h3>🎙 Clone giọng (không cần API key)</h3>
+  <small>Upload file giọng mẫu (1–10 phút). XTTS v2 sẽ dùng file này để clone giọng ngay trên server.</small>
+
+  <h3 style="font-size:19px">Tách vocal từ nhạc</h3>
+  <input type="file" id="vpFile" accept="audio/*">
+  <button class="g" onclick="prepVocal()">🎵 Tách vocal</button>
+  <div id="vpResult" hidden style="background:var(--in);box-shadow:var(--n);padding:10px;margin-top:8px">
+    <p id="vpMsg"></p><audio id="vpAudio" controls style="width:100%;margin-top:6px"></audio>
+    <button class="g" onclick="useVocalAsClone()">✅ Dùng làm mẫu clone</button>
+  </div>
+
+  <input type="file" id="vs" accept="audio/*">
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="vc" style="width:auto;margin:0">Tôi có quyền dùng giọng này</label>
+  <button onclick="cloneVoice()">🎙 Upload mẫu giọng</button>
+  <button class="g" onclick="resetVoice()">↩ Giọng mặc định</button>
+  <small id="vm"></small>
+</section>
+
+<!-- ── COIN TAB ── -->
+<section id="coin" class="card" hidden>
+  <h2>🪙 Xu</h2>
+  <div style="font-size:40px;color:var(--coin)">🪙<b id="coinBig">0</b></div>
+  <table class="ptable"><tr><th>Tính năng</th><th>Giá</th></tr>
+    <tr><td>Dịch video (edge-tts / XTTS)</td><td class="free">Miễn phí</td></tr>
+    <tr><td>Dịch video (ElevenLabs key)</td><td class="cost" id="priceJobEleven">10 xu</td></tr>
+    <tr><td>Upload clone giọng (ElevenLabs)</td><td class="cost" id="priceCloneUpload">50 xu</td></tr>
+    <tr><td>Tách vocal, Editor chữ, Burn text</td><td class="free">Miễn phí</td></tr>
+  </table>
+  <h3>Nạp xu</h3><small>Liên hệ admin sau khi thanh toán.</small>
+  <div class="pkg-row" id="pkgRow"></div>
+  <h3>Lịch sử</h3><div id="coinHist"></div>
+</section>
+
+<!-- ── ADMIN TAB ── -->
+<section id="adm" class="card" hidden>
+  <h2>👑 Admin</h2>
+  <input id="cmd" placeholder="/test virus · /pixels 8 all · /prank ghost tên · /coins tên +100" onkeydown="event.key=='Enter'&&runCmd($('#cmd').value)">
+  <button onclick="runCmd($('#cmd').value)">▶ Chạy lệnh</button>
+  <pre id="co" class="mut"></pre>
+
+  <h3>Trò đùa nhanh</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <select id="ptype">
+      <option value="virus">🦠 Virus</option><option value="ransom">💰 Mã hóa</option>
+      <option value="bsod">💀 BSOD</option><option value="hacker">👾 Hacker</option>
+      <option value="lock">🔒 Khóa</option><option value="ghost">👻 Ma hù</option>
+      <option value="pixels">🟫 Pixelate</option><option value="crt">📺 CRT</option>
+      <option value="glitch">⚡ Glitch</option><option value="rainbow">🌈 Rainbow</option>
+      <option value="matrix2">🟩 Matrix</option><option value="deepfry">🍳 Deep fry</option>
+      <option value="random">🎲 Random</option>
+    </select>
+    <input id="pixSize" type="number" value="12" min="4" max="64" placeholder="Pixel size">
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+    <button class="g" onclick="runCmd('/test '+$('#ptype').value)">🧪 Test mình</button>
+    <button class="g" onclick="quickPrank(false)">🎯 Hù 1 người</button>
+    <button onclick="quickPrank(true)">💀 Hù tất cả</button>
+  </div>
+  <button class="g" onclick="runCmd('/auto on 10 '+$('#ptype').value)">⏱ Auto bật</button>
+  <button class="g" onclick="runCmd('/auto off')">⏹ Auto tắt</button>
+
+  <h3>Nạp xu</h3>
+  <div style="display:flex;gap:8px">
+    <input id="coinUser" placeholder="Tên" style="flex:2">
+    <input id="coinAmt" type="number" placeholder="±Xu" style="flex:1">
+    <input id="coinReason" placeholder="Lý do" style="flex:2">
+  </div>
+  <button class="g" onclick="adminCoins()">💰 Nạp / trừ xu</button>
+
+  <h3>Thành viên</h3>
+  <table id="ut"></table>
+</section>
+</div></div>
+
+<canvas id="pxOverlay" hidden style="position:fixed;inset:0;z-index:997;pointer-events:none"></canvas>
+
+<script>
+// ── Sprites ───────────────────────────────────────────────────────────────────
+const SP={a:'#ff5fa2',b:'#7c5cff',c:'#b9a6ff',w:'#fff',k:'#160f2e',m:'#ffd166',r:'#ff2a2a'};
+const ROBOT=['.....a.....','.....a.....','.ccccccccc.','cbbbbbbbbbc','cbwwbbbwwbc','cbwkbbbwkbc','cbbbbbbbbbc','cbbmmmmmbbc','cbbbbbbbbbc','.ccccccccc.','..cc...cc..'];
+const sprite=r=>`<svg viewBox="0 0 ${r[0].length} ${r.length}" shape-rendering="crispEdges">`+r.flatMap((l,y)=>[...l].map((c,x)=>c in SP?`<rect x="${x}" y="${y}" width="1" height="1" fill="${SP[c]}"/>`:'')).join('')+'</svg>';
+document.querySelectorAll('.sp').forEach(e=>e.innerHTML=sprite(ROBOT));
+
+// ── Core ──────────────────────────────────────────────────────────────────────
+const $=s=>document.querySelector(s);let T=localStorage.t||'',ME,PRICES={};
+async function api(p,o={}){const r=await fetch('/api'+p,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+T,...(o.json?{'Content-Type':'application/json'}:{})},body:o.json?JSON.stringify(o.json):o.body});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||r.status);return d}
+async function authGo(k){try{const d=await api('/'+k,{method:'POST',json:{username:$('#u').value,password:$('#p').value}});T=d.token;localStorage.t=T;boot()}catch(e){$('#err').textContent=e.message}}
+
+async function boot(){try{ME=await api('/me')}catch{return}
+  $('#auth').hidden=true;$('#app').hidden=false;
+  $('#who').textContent=ME.username+(ME.role=='admin'?' ·👑':'');
+  $('#tabAdmin').hidden=ME.role!='admin';
+  if(ME.customVoice)$('#vm').textContent='✅ Đang dùng giọng clone';
+  for(const k in ME.settings)if($('#'+k))$('#'+k).value=ME.settings[k];
+  $('#noPrank').checked=ME.settings.noPrank==='1';
+  $('#fx').value=localStorage.fx||'bar';
+  if(ME.role=='admin')users();
+  loadCoins();updateCoinBadge(ME.coins||0);updateJobCost();
+  setInterval(()=>api('/poll').then(d=>d.prank&&prank(d.prank.from,d.prank.type,d.prank.size)).catch(()=>{}),3000)}
+
+function showTab(t){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t==t));
+  ['dub','text','set','adm','coin'].forEach(s=>$('#'+s).hidden=s!=t);if(t=='coin')loadCoins()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+function preset(n){const P={openai:['https://api.openai.com/v1','whisper-1','gpt-4o-mini'],groq:['https://api.groq.com/openai/v1','whisper-large-v3','llama-3.3-70b-versatile']}[n];[$('#baseUrl').value,$('#sttModel').value,$('#chatModel').value]=P}
+async function saveSet(){const j={};['geminiKey','geminiModel','translator','localModel','apiKey','baseUrl','sttModel','chatModel','elevenKey','edgeVoice','ttsEngine'].forEach(k=>j[k]=$('#'+k).value);j.noPrank=$('#noPrank').checked?'1':'';await api('/settings',{method:'POST',json:j});$('#sm').textContent=' ✅ Đã lưu';updateJobCost()}
+function updateJobCost(){const ek=($('#elevenKey')?.value||'').trim()||ME?.settings?.elevenKey,engine=$('#ttsEngine')?.value||'auto';
+  const useEleven=ek&&engine!=='local'&&engine!=='xtts'&&engine!=='edge';
+  $('#jobCost').textContent=useEleven?`⚠ Job này tốn ${PRICES.job_eleven||10} xu (ElevenLabs)`:'✅ Miễn phí (XTTS / edge-tts)';
+  $('#jobCost').style.color=useEleven?'var(--coin)':'var(--ok)'}
+
+// ── Coin ──────────────────────────────────────────────────────────────────────
+function updateCoinBadge(n){$('#coinNum').textContent=n;if($('#coinBig'))$('#coinBig').textContent=n}
+async function loadCoins(){try{const d=await api('/coins');PRICES=d.prices;updateCoinBadge(d.coins);
+  $('#priceJobEleven').textContent=d.prices.job_eleven+' xu';$('#priceCloneUpload').textContent=d.prices.clone_upload+' xu';
+  $('#pkgRow').innerHTML=d.packages.map(pk=>`<div class="pkg" onclick="contactAdmin('${pk.id}','${pk.coins}','${pk.price}')"><div class="coins">🪙${pk.coins}</div><div class="label">${pk.desc}</div><div class="price">${pk.price}</div></div>`).join('');
+  $('#coinHist').innerHTML=d.history.length?d.history.map(h=>`<div class="hist-item"><span>${h.r}</span><span class="amt ${h.d<0?'neg':''}">${h.d>0?'+':''}${h.d}xu</span></div>`).join(''):'<small class="mut">Chưa có</small>'
+}catch{}}
+function contactAdmin(id,coins,price){alert(`Gói ${coins} xu (${price}) — Liên hệ admin để nạp.\nMã: ${id}`)}
+
+// ── Vocal prep ────────────────────────────────────────────────────────────────
+let vpBlob=null;
+async function prepVocal(){const f=$('#vpFile').files[0];if(!f)return;
+  $('#vpMsg').textContent='Đang tách vocal...';$('#vpResult').hidden=false;$('#vpAudio').removeAttribute('src');
+  try{const r=await fetch('/api/vocal-prep',{method:'POST',headers:{Authorization:'Bearer '+T,'Content-Type':'application/octet-stream'},body:f});
+    if(!r.ok){const e=await r.json();throw Error(e.error)}
+    vpBlob=await r.blob();$('#vpAudio').src=URL.createObjectURL(vpBlob);
+    $('#vpMsg').textContent='✅ Vocal tách xong — nghe thử rồi dùng làm mẫu clone'}
+  catch(e){$('#vpMsg').textContent='❌ '+e.message}}
+function useVocalAsClone(){if(!vpBlob)return;const dt=new DataTransfer();dt.items.add(new File([vpBlob],'vocal_clean.wav',{type:'audio/wav'}));$('#vs').files=dt.files;$('#vm').textContent='✅ Đã chọn vocal — bấm Upload mẫu giọng'}
+async function cloneVoice(){const f=$('#vs').files[0];if(!f)return $('#vm').textContent='Chọn file mẫu';if(!$('#vc').checked)return $('#vm').textContent='Cần tick xác nhận';
+  const ext=f.name.split('.').pop()||'mp3';
+  $('#vm').textContent='Đang upload...';
+  try{const d=await api('/voice?consent=1',{method:'POST',body:f,headers:{'Content-Type':'application/octet-stream','x-file-ext':ext}});
+    $('#vm').textContent=`✅ Đã clone (engine: ${d.engine}) · Xu còn: ${d.coins}`;updateCoinBadge(d.coins||0)}
+  catch(e){$('#vm').textContent='❌ '+e.message}}
+async function resetVoice(){await api('/voice',{method:'DELETE'});$('#vm').textContent='↩ Về giọng mặc định'}
+
+// ── Admin ─────────────────────────────────────────────────────────────────────
+async function users(){const l=await api('/admin/users');
+  $('#ut').innerHTML=l.map(u=>`<tr><td>${u.username}<br><small>${u.role}${u.banned?' ·🔒':''} ·🪙${u.coins||0}</small></td>
+    <td align=right>${u.role=='admin'?'':`<button onclick="runCmd('/prank '+$('#ptype').value+' ${u.username}')" title="Hù">🦠</button> <button class=g onclick="runCmd('/${u.banned?'unban':'ban'} ${u.username}')">${u.banned?'Mở':'Khóa'}</button>`}</td></tr>`).join('')}
+async function runCmd(c){try{const d=await api('/admin/command',{method:'POST',json:{cmd:c}});$('#co').textContent=d.msg;users()}catch(e){$('#co').textContent='❌ '+e.message}}
+function quickPrank(all){const type=$('#ptype').value,size=$('#pixSize').value;
+  if(type==='pixels')runCmd(`/pixels ${size} ${all?'all':''}`.trim());else runCmd(`/prank ${type} ${all?'all':''}`.trim())}
+async function adminCoins(){const username=$('#coinUser').value.trim(),amount=parseInt($('#coinAmt').value),reason=$('#coinReason').value.trim();
+  if(!username||isNaN(amount))return $('#co').textContent='Điền tên & số xu';
+  try{const d=await api('/admin/coins',{method:'POST',json:{username,amount,reason}});$('#co').textContent=`${d.username}: ${d.coins} xu`;users()}
+  catch(e){$('#co').textContent='❌ '+e.message}}
+
+// ── Job progress FX ───────────────────────────────────────────────────────────
+let LP=0,fxT=[];let curJobId=null;
+const PAC0=['..mmmmm..','.mmmmmmm.','mmmmmkmmm','mmmmmmm..','mmmmm....','mmmmmmm..','mmmmmmmmm','.mmmmmmm.','..mmmmm..'],PAC1=PAC0.map((r,i)=>i>2&&i<6?'mmmmmmmmm':r);
+const FXH={bar:()=>'',pac:()=>'<div class=fxp><div class=dots></div><div class=mask id=fm></div><span class=pac id=fp></span></div>',robot:()=>'<div class=fxr><span id=fr></span></div>',matrix:()=>'<canvas id=mx height=70></canvas>'};
+function fxStop(){fxT.forEach(clearInterval);fxT=[]}
+function fxStart(){fxStop();const k=$('#fx').value;localStorage.fx=k;$('#fxbox').innerHTML=FXH[k]();
+  if(k=='pac'){let o=0;const f=()=>$('#fp')&&($('#fp').innerHTML=sprite(o++%2?PAC1:PAC0));f();fxT.push(setInterval(f,250))}
+  if(k=='robot')$('#fr').innerHTML=sprite(ROBOT);
+  if(k=='matrix'){const c=$('#mx');c.width=c.clientWidth||320;const g=c.getContext('2d'),y=Array(Math.floor(c.width/12)).fill(0).map(()=>Math.random()*70);
+    fxT.push(setInterval(()=>{g.fillStyle='rgba(18,10,38,.25)';g.fillRect(0,0,c.width,70);g.fillStyle='#4cf2a0';g.font='14px monospace';y.forEach((v,i)=>{g.fillText(Math.random()<.5?'0':'1',i*12,v);y[i]=v>70&&Math.random()>.9?0:v+12})},120))}
+  fxPct(LP)}
+function fxPct(p){const k=$('#fx').value,f=p/100;
+  if(k=='pac'&&$('#fp')){$('#fp').style.left=`calc((100% - 36px) * ${f})`;$('#fm').style.width=`calc((100% - 36px) * ${f} + 18px)`}
+  if(k=='robot'&&$('#fr'))$('#fr').style.left=`calc((100% - 44px) * ${f})`}
+function setP(p,m){LP=p;$('#pb').style.width=p+'%';fxPct(p);if(m!=null)$('#pm').textContent=m}
+const STEPS=['Tách âm thanh','Nhận dạng giọng','Dịch & khớp','Tạo giọng đọc','Ghép video'],fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function showSteps(j){$('#steps').innerHTML=STEPS.map((t,i)=>{const n=i+1;return`<div>${j.stage>n?'✅':j.stage==n?'⏳':'⬜'} ${t}${j.stage==n&&j.total?` ${j.done}/${j.total}`:''}</div>`}).join('')}
+function fail(m){fxStop();$('#go').disabled=false;setP(0,'❌ '+m)}
+function start(){const f=$('#file').files[0];$('#prog').hidden=false;if(!f)return setP(0,'Hãy chọn video');
+  $('#go').disabled=true;$('#res').innerHTML='';fxStart();showSteps({stage:0});setP(0,'⬆ Đang tải 0%');
+  const q=new URLSearchParams({lang:$('#lang').value,pitch:$('#pitch').value,bg:$('#bg').value}),x=new XMLHttpRequest();
+  x.open('POST','/api/jobs?'+q);x.setRequestHeader('Authorization','Bearer '+T);x.setRequestHeader('Content-Type','application/octet-stream');
+  x.upload.onprogress=e=>e.lengthComputable&&setP(Math.round(e.loaded/e.total*100),`⬆ ${Math.round(e.loaded/e.total*100)}%`);
+  x.onload=()=>{let d={};try{d=JSON.parse(x.responseText)}catch{}x.status==200?watch(d.id):fail(d.error||x.status)};x.onerror=()=>fail('Mất kết nối');x.send(f)}
+function watch(id){curJobId=id;const iv=setInterval(async()=>{try{const j=await api('/jobs/'+id);setP(j.pct);showSteps(j);const eta=j.total&&j.done?j.sel/j.done*(j.total-j.done):0;
+  $('#pm').textContent=`${j.pct}% · ⏱${fmt(j.el)}${eta?` · ~${fmt(eta)}`:''} · ${j.msg}`;
+  if(j.status=='done'){clearInterval(iv);fxStop();$('#go').disabled=false;loadCoins();
+    $('#res').innerHTML=`<video controls src="/api/jobs/${id}/video?t=${T}" id="dubVid"></video>
+    <p><a style="color:var(--ok)" download="dubbed.mp4" href="/api/jobs/${id}/video?t=${T}">⬇ Video</a> · <a style="color:var(--ok)" download="sub.srt" href="/api/jobs/${id}/srt?t=${T}">⬇ SRT</a>
+    · <button class="g" style="width:auto;padding:4px 10px;font-size:19px" onclick="loadToEditor('${id}')">✏️ Thêm chữ</button></p>`;
+    // Load vào preview editor
+    loadToEditor(id)}
+  if(j.status=='error'){clearInterval(iv);fail(j.msg)}}catch(e){clearInterval(iv);fail(e.message)}},1500)}
+
+// ── Text Editor ───────────────────────────────────────────────────────────────
+let layers=[],selIdx=-1,dragging=false,dragOff={x:0,y:0};
+const FONTS=['Anton','Bangers','Bebas Neue','Black Han Sans','Boogaloo','Chewy','Exo 2','Inter','Lobster','Montserrat','Nunito','Orbitron','Pacifico','Permanent Marker','Press Start 2P','Raleway','Righteous','Roboto','Russo One','Satisfy','Staatliches','Ubuntu','VT323'];
+
+function newLayer(){return{id:crypto.randomUUID(),text:'Nhập chữ ở đây',font:'Anton',size:48,color:'#ffffff',opacity:1,
+  bold:false,italic:false,stroke:0,strokeColor:'#000000',blur:0,bgColor:'#000000',bgOpacity:0,
+  shadow:'hard',align:'center',x:50,y:50,startSec:null,endSec:null}}
+function addLayer(){layers.push(newLayer());selIdx=layers.length-1;renderLayers();renderPreview();showProps()}
+function dupLayer(){if(selIdx<0)return;const l={...layers[selIdx],id:crypto.randomUUID(),y:layers[selIdx].y+5};layers.push(l);selIdx=layers.length-1;renderLayers();renderPreview();showProps()}
+function delLayer(){if(selIdx<0)return;layers.splice(selIdx,1);selIdx=Math.min(selIdx,layers.length-1);renderLayers();renderPreview();showProps()}
+
+function updateLayer(key,val){if(selIdx<0)return;layers[selIdx][key]=val;renderPreview();
+  // Update font preview
+  if(key==='font'){$('#fontPrev').style.fontFamily=val;$('#fontPrev').textContent=val+' — Aa Bb 123'}}
+function selectLayer(i){selIdx=i;renderLayers();renderPreview();showProps()}
+
+function renderLayers(){$('#layerList').innerHTML=layers.length?layers.map((l,i)=>`<div class="layer-item ${i===selIdx?'sel':''}" onclick="selectLayer(${i})">
+  <span class="lname" style="font-family:'${l.font}';color:${l.color}">${l.text.slice(0,20)||'(trống)'}</span>
+  <button onclick="event.stopPropagation();layers.splice(${i},1);selIdx=Math.min(selIdx,layers.length-1);renderLayers();renderPreview();showProps()">🗑</button>
+  </div>`).join(''):'<small class="mut">Chưa có layer — bấm + Thêm text</small>'}
+
+function showProps(){const pp=$('#propPanel');if(selIdx<0||!layers[selIdx]){pp.hidden=true;return}pp.hidden=false;
+  const l=layers[selIdx];
+  $('#pText').value=l.text;$('#pFont').value=l.font;$('#fontPrev').style.fontFamily=l.font;$('#fontPrev').textContent=l.font+' — Aa Bb 123';
+  $('#pSize').value=l.size;$('#pSizeV').textContent=l.size;
+  $('#pOp').value=Math.round(l.opacity*100);$('#pOpV').textContent=Math.round(l.opacity*100);
+  $('#pColor').value=l.color;$('#pStrokeColor').value=l.strokeColor;
+  $('#pStroke').value=l.stroke;$('#pStrokeV').textContent=l.stroke;
+  $('#pBlur').value=l.blur;$('#pBlurV').textContent=l.blur;
+  $('#pBgColor').value=l.bgColor;$('#pBgOp').value=Math.round(l.bgOpacity*100);$('#pBgOpV').textContent=Math.round(l.bgOpacity*100);
+  $('#pShadow').value=l.shadow||'none';$('#pAlign').value=l.align;
+  $('#pBold').checked=l.bold;$('#pItalic').checked=l.italic;
+  $('#pStart').value=l.startSec??'';$('#pEnd').value=l.endSec??''}
+
+function shadowCSS(s,color){
+  if(s==='soft')return`2px 2px 6px rgba(0,0,0,.7)`;
+  if(s==='hard')return`2px 2px 0 #000,3px 3px 0 #000`;
+  if(s==='glow'){const c=color||'#ffffff';return`0 0 10px ${c},0 0 20px ${c},0 0 40px ${c}`}
+  return'none'}
+
+function renderPreview(){const container=$('#textPreview');
+  document.querySelectorAll('.txt-node').forEach(e=>e.remove());
+  const rect=container.getBoundingClientRect();const W=rect.width||320,H=rect.height||180;
+  layers.forEach((l,i)=>{
+    const el=document.createElement('div');el.className='txt-node'+(i===selIdx?' sel-node':'');
+    el.style.cssText=`font-family:'${l.font}',sans-serif;font-size:${l.size}px;color:${l.color};opacity:${l.opacity};
+      font-weight:${l.bold?700:400};font-style:${l.italic?'italic':'normal'};
+      text-shadow:${shadowCSS(l.shadow,l.color)};
+      -webkit-text-stroke:${l.stroke?l.stroke+'px '+l.strokeColor:''};
+      filter:${l.blur>0?`blur(${l.blur}px)`:'none'};
+      left:${l.x}%;top:${l.y}%;
+      ${l.align==='center'?'transform:translateX(-50%)':l.align==='right'?'transform:translateX(-100%)':''};
+      background:${l.bgOpacity>0?hexAlpha(l.bgColor,l.bgOpacity):'transparent'};
+      padding:${l.bgOpacity>0?'2px 6px':0};`;
+    el.textContent=l.text;
+    el.addEventListener('mousedown',e=>{selectLayer(i);dragging=true;dragOff={x:e.clientX-l.x/100*W,y:e.clientY-l.y/100*H};e.preventDefault()});
+    el.addEventListener('touchstart',e=>{selectLayer(i);const t=e.touches[0];dragging=true;dragOff={x:t.clientX-l.x/100*W,y:t.clientY-l.y/100*H};e.preventDefault()},{passive:false});
+    container.appendChild(el)});}
+
+function hexAlpha(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgba(${r},${g},${b},${a})`}
+
+$('#textPreview').addEventListener('mousemove',e=>{if(!dragging||selIdx<0)return;const r=$('#textPreview').getBoundingClientRect();
+  layers[selIdx].x=Math.max(0,Math.min(100,(e.clientX-dragOff.x)/r.width*100));
+  layers[selIdx].y=Math.max(0,Math.min(100,(e.clientY-dragOff.y)/r.height*100));
+  renderPreview()});
+$('#textPreview').addEventListener('touchmove',e=>{if(!dragging||selIdx<0)return;const t=e.touches[0],r=$('#textPreview').getBoundingClientRect();
+  layers[selIdx].x=Math.max(0,Math.min(100,(t.clientX-dragOff.x)/r.width*100));
+  layers[selIdx].y=Math.max(0,Math.min(100,(t.clientY-dragOff.y)/r.height*100));
+  renderPreview();e.preventDefault()},{passive:false});
+document.addEventListener('mouseup',()=>dragging=false);document.addEventListener('touchend',()=>dragging=false);
+
+function loadToEditor(jobId){curJobId=jobId;const v=$('#prevVid');v.src=`/api/jobs/${jobId}/video?t=${T}`;v.hidden=false;$('#prevImg').hidden=true;$('#noVidMsg').hidden=true;
+  v.onloadedmetadata=()=>renderPreview();$('#burnBtn').disabled=false;$('#burnStatus').textContent=`Video job ${jobId} đã load — thêm chữ rồi Burn`}
+function loadPreviewBg(inp){const f=inp.files[0];if(!f)return;const url=URL.createObjectURL(f);
+  if(f.type.startsWith('video/')){$('#prevVid').src=url;$('#prevVid').hidden=false;$('#prevImg').hidden=true}
+  else{$('#prevImg').src=url;$('#prevImg').hidden=false;$('#prevVid').hidden=true}$('#noVidMsg').hidden=true;renderPreview()}
+
+async function burnText(){if(!curJobId||!layers.length)return;
+  $('#burnBtn').disabled=true;$('#burnStatus').textContent='Đang burn...';
+  // Cache fonts on server first (best effort)
+  const uniqueFonts=[...new Set(layers.map(l=>l.font))];
+  await Promise.allSettled(uniqueFonts.map(f=>api('/font-cache',{method:'POST',json:{family:f}})));
+  // Map layers → server format
+  const preview=$('#textPreview').getBoundingClientRect();
+  const serverLayers=layers.map(l=>{
+    const xPct=l.x/100,yPct=l.y/100;
+    return{text:l.text,font:l.font,size:l.size,color:l.color,opacity:l.opacity,
+      xPct,yPct,align:l.align,bold:l.bold,italic:l.italic,
+      stroke:l.stroke,strokeColor:l.strokeColor,shadow:l.shadow!=='none',
+      startSec:l.startSec,endSec:l.endSec}});
+  try{const d=await api(`/jobs/${curJobId}/burn-text`,{method:'POST',json:{layers:serverLayers}});
+    const url=`/api/jobs/${curJobId}/burned?t=${T}`;
+    $('#burnResult').hidden=false;
+    $('#burnResult').innerHTML=`<video controls src="${url}" style="width:100%;margin-top:10px;box-shadow:var(--n)"></video>
+      <a style="color:var(--ok);display:block;margin-top:8px" download="dubbed_text.mp4" href="${url}">⬇ Tải video đã có chữ</a>`;
+    $('#burnStatus').textContent='✅ Burn xong!'}
+  catch(e){$('#burnStatus').textContent='❌ '+e.message}
+  $('#burnBtn').disabled=false}
+
+// ── Prank FX ──────────────────────────────────────────────────────────────────
+const TYPES=['virus','ransom','bsod','hacker','lock','ghost','pixels','crt','glitch','rainbow','matrix2','deepfry'];
+const GHOST=['....wwwwwwww....','..wwwwwwwwwwww..','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.','wwkkkkwwwwkkkkww','wwkkkkwwwwkkkkww','wwkrrkwwwwkrrkww','wwkkkkwwwwkkkkww','wwwwwwwwwwwwwwww','wwwwwkkkkkkwwwww','wwwwkkkkkkkkwwww','wwwwkkkkkkkkwwww','wwwwwkkkkkkwwwww','wwwwwwwwwwwwwwww','ww.www.ww.www.ww','w...w...w...w...'];
+function boom(){try{const c=new(window.AudioContext||webkitAudioContext)(),n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.7,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2)*(.5+.5*Math.sin(i/40));const g=c.createGain();g.gain.value=.3;n.buffer=b;n.connect(g);g.connect(c.destination);n.start()}catch{}}
+
+let pxRAF=null;
+function stopPxFx(){if(pxRAF){cancelAnimationFrame(pxRAF);pxRAF=null}const cv=$('#pxOverlay');cv.hidden=true}
+function startPxFx(type,size,onEnd){
+  const cv=$('#pxOverlay');cv.hidden=false;cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const ctx=cv.getContext('2d');let t0=performance.now(),frame=0;
+  const stop=()=>{stopPxFx();if(onEnd)onEnd()};
+  function loop(ts){pxRAF=requestAnimationFrame(loop);frame++;const elapsed=ts-t0;ctx.clearRect(0,0,cv.width,cv.height);
+    if(type==='pixels'){const sz=size||16;for(let x=0;x<cv.width;x+=sz)for(let y=0;y<cv.height;y+=sz){const h=(x*.7+y*.3+frame*3)%360;ctx.fillStyle=`hsla(${h},60%,15%,0.7)`;ctx.fillRect(x,y,sz,sz)};if(elapsed>5000)return stop()}
+    else if(type==='crt'){for(let y=0;y<cv.height;y+=4){ctx.fillStyle=`rgba(0,0,0,${.3+.07*Math.sin(y/8+frame/20)})`;ctx.fillRect(0,y,cv.width,2)};ctx.fillStyle=`rgba(255,0,0,.04)`;ctx.fillRect(Math.sin(frame/30)*3,0,cv.width,cv.height);ctx.fillStyle=`rgba(0,0,255,.04)`;ctx.fillRect(-Math.sin(frame/30)*3,0,cv.width,cv.height);if(elapsed>7000)return stop()}
+    else if(type==='glitch'){const sl=3+Math.random()*8|0;for(let i=0;i<sl;i++){const y=Math.random()*cv.height,h=Math.random()*40+5,x=(Math.random()-.5)*60;ctx.fillStyle=`rgba(${Math.random()*255|0},${Math.random()*255|0},${Math.random()*255|0},.08)`;ctx.fillRect(x,y,cv.width,h);ctx.fillStyle=`rgba(255,0,80,.07)`;ctx.fillRect(x+Math.random()*10,y,cv.width,h*.4)};if(frame%6===0){ctx.fillStyle=`rgba(0,255,255,.12)`;ctx.fillRect(Math.random()*cv.width,0,Math.random()*80+20,cv.height)};if(elapsed>4000)return stop()}
+    else if(type==='rainbow'){const sh=(frame*3)%360;for(let x=0;x<cv.width;x+=2){ctx.fillStyle=`hsla(${(x/cv.width*360+sh)%360},100%,50%,.06)`;ctx.fillRect(x,0,2,cv.height)};ctx.fillStyle=`rgba(0,0,0,.04)`;ctx.fillRect(0,0,cv.width,cv.height);if(elapsed>6000)return stop()}
+    else if(type==='matrix2'){ctx.fillStyle='rgba(0,0,0,.07)';ctx.fillRect(0,0,cv.width,cv.height);ctx.font='14px monospace';const cols=Math.floor(cv.width/14);if(!loop.drops)loop.drops=Array(cols).fill(0).map(()=>Math.random()*cv.height/14|0);loop.drops.forEach((y,i)=>{const ch=String.fromCharCode(0x30A0+Math.random()*96|0);ctx.fillStyle=Math.random()>.98?'#fff':'#4cf2a0';ctx.fillText(ch,i*14,y*14);if(y*14>cv.height&&Math.random()>.95)loop.drops[i]=0;else loop.drops[i]++});if(elapsed>8000)return stop()}
+    else if(type==='deepfry'){ctx.fillStyle=`rgba(255,120,0,.12)`;ctx.fillRect(0,0,cv.width,cv.height);for(let i=0;i<800;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.15})`;ctx.fillRect(Math.random()*cv.width,Math.random()*cv.height,2,2)};if(elapsed>5000)return stop()}}
+  pxRAF=requestAnimationFrame(loop)}
+
+function prank(from,type,size){if($('#vir'))return;
+  if(!TYPES.includes(type))type=TYPES[Math.random()*TYPES.length|0];
+  if(['pixels','crt','glitch','rainbow','matrix2','deepfry'].includes(type)){
+    startPxFx(type,size||12);const toast=document.createElement('div');
+    toast.style='position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#251848;padding:10px 20px;box-shadow:var(--n);z-index:998;font-size:20px;color:var(--ok);cursor:pointer';
+    toast.textContent=`👾 ${from} trêu bạn (${type}) — click để tắt`;toast.onclick=()=>{stopPxFx();toast.remove()};
+    document.body.append(toast);setTimeout(()=>{stopPxFx();toast.remove()},8000);return}
+  const d=document.createElement('div');d.id='vir';d.className='t-'+type;document.body.append(d);const tm=[];let done=0;
+  window._vend=()=>{if(done)return;done=1;removeEventListener('keydown',kd);tm.forEach(t=>{clearInterval(t);clearTimeout(t)});d.className='';d.innerHTML=`<div class="vbox ok"><h1>DUA THOI!</h1><p>Admin <b>${from}</b> trêu bạn. Máy OK 100%.</p><button onclick="this.closest('#vir').remove()">Đóng</button></div>`};
+  const kd=e=>e.key==='Escape'&&_vend();addEventListener('keydown',kd);
+  const X='<button class="vx" onclick="_vend()">✕</button>';let p=0;const R=n=>Math.random()*n|0;
+  if(type==='virus'){d.innerHTML=X+'<div class=vbox><h1>! PHAT HIEN VIRUS !</h1><pre id=vl></pre><div class=vbar><i id=vb></i></div><small>(Giả)</small></div>';
+    const L=['Quét C:\\...','keylogger.exe','Gửi danh bạ (đùa)','Xóa System32...','Mã hóa selfie','Gọi admin!'];let i=0;
+    tm.push(setInterval(()=>{p+=2;$('#vb').style.width=p+'%';if(p%14==0)$('#vl').textContent+=L[i++%L.length]+'\n';if(p>=100)_vend()},150))}
+  else if(type==='ransom'){d.innerHTML=X+'<div class=vbox><h1>FILES LOCKED!</h1><p>Chuyển 0.5 BTC trong <b id=cd>01:00</b></p><pre id=vl></pre><small>(Giả)</small></div>';
+    const F=['selfie.jpg','chat.png','bai_tap.docx','video.mp4'];let s=60;
+    tm.push(setInterval(()=>{s-=3;$('#cd').textContent='00:'+String(Math.max(s,0)).padStart(2,'0');if(s%9==0)$('#vl').textContent+=F[R(F.length)]+' → .locked\n';if(s<=0)_vend()},300))}
+  else if(type==='bsod'){d.innerHTML=X+'<div class=bs><h1>:(</h1><p>Máy gặp sự cố. Thu thập lỗi: <b id=bp>0</b>%</p><p>ADMIN_TROLL_DETECTED</p></div>';
+    tm.push(setInterval(()=>{p+=R(9)+2;$('#bp').textContent=Math.min(p,100);if(p>=100)setTimeout(_vend,600)},350))}
+  else if(type==='hacker'){d.innerHTML=X+'<pre class=hk id=hk></pre>';const ip=[10,R(255),R(255),R(255)].join('.');
+    const H=['./hack.sh --target you','[+] Vượt firewall... OK','[+] IP: '+ip,'[+] Webcam ON...','[+] Đọc tin nhắn... 78%','[!] Gửi cho cả lớp (đùa)'];let i=0;
+    tm.push(setInterval(()=>{if(i>=H.length)return;$('#hk').textContent+=H[i++]+'\n';if(i==H.length)setTimeout(_vend,1200)},900))}
+  else if(type==='lock'){d.innerHTML=X+'<div class=vbox><h1>BI KHOA</h1><p>Gõ: <b>xin loi admin</b></p><input id=vi oninput="this.value.trim().toLowerCase()==\'xin loi admin\'&&_vend()"></div>';$('#vi').focus();tm.push(setTimeout(_vend,30000))}
+  else{d.innerHTML=X+'<div class=gh>'+sprite(GHOST)+'</div>';boom();tm.push(setTimeout(_vend,2800))}}
+
+boot();
+</script></body></html>
