@@ -1,0 +1,4 @@
+node_modules
+.ntmp
+data.json
+__pycache__
